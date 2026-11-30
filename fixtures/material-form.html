@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acme Workspace Registration (Angular Material Emulation)</title>
+<style>
+  body { font-family: sans-serif; margin: 16px; }
+  mat-form-field { display: block; margin: 8px 0; }
+  mat-label { display: block; font-size: 12px; color: #555; }
+  mat-select { display: inline-block; min-width: 220px; min-height: 20px; border: 1px solid #888; padding: 4px; cursor: pointer; }
+  mat-error { display: none; color: #c00; font-size: 12px; }
+  mat-error.visible { display: block; }
+  .cdk-overlay-container { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+  .cdk-overlay-backdrop { position: absolute; inset: 0; pointer-events: auto; }
+  .cdk-overlay-pane { position: absolute; top: 40px; left: 40px; background: #fff; border: 1px solid #999; pointer-events: auto; max-height: 420px; overflow: auto; padding: 4px; }
+  mat-option { display: block; padding: 4px 8px; cursor: pointer; }
+  mat-option.mat-option-disabled { color: #aaa; }
+  .mat-calendar-body-cell { padding: 2px 6px; cursor: pointer; }
+  .mat-calendar-body-disabled { color: #bbb; }
+  .mat-calendar-body-selected { background: #36c; color: #fff; }
+</style>
+</head>
+<body>
+<div class="ngx-overlay loading-foreground" style="display:none"></div>
+
+<!-- Workspace cascades -->
+<form id="workspace">
+  <mat-form-field><mat-label>Choose your Hub</mat-label>
+    <mat-select formcontrolname="hubCode" aria-required="true" role="combobox"
+      data-options='["EU West Hub - Amsterdam","EU Central Hub - Berlin"]'></mat-select>
+  </mat-form-field>
+  <mat-form-field><mat-label>Choose your plan category</mat-label>
+    <mat-select formcontrolname="planCategory" aria-required="true" role="combobox" data-source="plans"></mat-select>
+  </mat-form-field>
+  <mat-form-field><mat-label>Choose your billing cycle</mat-label>
+    <mat-select formcontrolname="billingCycle" aria-required="true" role="combobox"
+      data-options='["Annual Billing (Save 20%)","Monthly Billing"]'></mat-select>
+  </mat-form-field>
+</form>
+
+<!-- Member profile -->
+<form id="member">
+  <mat-form-field><mat-label>First Name</mat-label>
+    <input formcontrolname="firstName" required placeholder="Enter First Name">
+    <mat-error data-for="firstName">First name is required</mat-error>
+  </mat-form-field>
+  <mat-form-field><mat-label>Last Name</mat-label>
+    <input formcontrolname="lastName" required placeholder="Enter Last Name">
+    <mat-error data-for="lastName">Last name is required</mat-error>
+  </mat-form-field>
+  <mat-form-field><mat-label>Role</mat-label>
+    <mat-select formcontrolname="role" aria-required="true" role="combobox" data-options='["Admin","Member","Viewer"]'></mat-select>
+  </mat-form-field>
+  <mat-form-field><mat-label>Start Date</mat-label>
+    <input formcontrolname="startDate" required readonly data-display-format="DD/MM/YYYY">
+    <mat-datepicker-toggle><button type="button" aria-label="Open calendar">Cal</button></mat-datepicker-toggle>
+  </mat-form-field>
+  <mat-form-field><mat-label>Country</mat-label>
+    <mat-select formcontrolname="country" aria-required="true" role="combobox" data-search="1"
+      data-options='["Bahrain","Canada","Germany","Netherlands","Qatar","United States"]'></mat-select>
+  </mat-form-field>
+  <mat-form-field><mat-label>Tax ID</mat-label>
+    <input formcontrolname="taxId" required data-transform="upper">
+  </mat-form-field>
+  <mat-form-field><mat-label>Contract Expiry Date</mat-label>
+    <input formcontrolname="contractExpiry" required placeholder="DD/MM/YYYY">
+    <mat-datepicker-toggle><button type="button" aria-label="Open calendar">Cal</button></mat-datepicker-toggle>
+    <mat-error data-for="contractExpiry">Invalid date</mat-error>
+  </mat-form-field>
+  <mat-form-field><mat-label>Dial code</mat-label>
+    <mat-select formcontrolname="dialCode" aria-required="true" role="combobox" data-search="1"
+      data-options='["Bahrain (+973)","Canada (+1)","Germany (+49)","Netherlands (+31)","Qatar (+974)","United States (+1)"]'></mat-select>
+  </mat-form-field>
+  <mat-form-field><mat-label>Contact number</mat-label>
+    <input formcontrolname="contactNumber" required data-transform="phone">
+  </mat-form-field>
+  <mat-form-field><mat-label>Email</mat-label>
+    <input formcontrolname="email" type="email" required>
+  </mat-form-field>
+  <!-- Hidden conditional Angular field: must not be reported as unfilled -->
+  <div style="display:none"><input formcontrolname="billingContact" required></div>
+</form>
+
+<!-- Test playground -->
+<section id="playground">
+  <mat-form-field><input id="flaky" data-reject-first="1"></mat-form-field>
+  <mat-form-field><input id="broken" maxlength="3"></mat-form-field>
+  <mat-form-field><input id="us-date" placeholder="MM/DD/YYYY"></mat-form-field>
+  <mat-form-field><input id="iso-date" data-format="YYYY-MM-DD"></mat-form-field>
+  <mat-form-field><input id="dash-date" aria-label="Arrival date DD-MM-YYYY"></mat-form-field>
+  <mat-form-field><mat-label>Renewal date</mat-label><input id="unknown-date" placeholder="Date"></mat-form-field>
+  <mat-form-field><input id="ro-nopicker" readonly></mat-form-field>
+  <mat-form-field><mat-label>Bounded date</mat-label>
+    <input id="bounded-date" readonly data-min="2026-01-01" data-max="2030-12-31" data-display-format="DD/MM/YYYY">
+    <mat-datepicker-toggle><button type="button" aria-label="Open calendar">Cal</button></mat-datepicker-toggle>
+  </mat-form-field>
+  <mat-form-field><mat-select id="ambiguous" role="combobox"
+    data-options='["Cloud Pro","Cloud Pro - Annual","Team Starter"]'></mat-select></mat-form-field>
+  <mat-form-field><mat-select id="with-disabled" role="combobox"
+    data-options='["Standard Tier","Standard Tier (deprecated)"]' data-disabled='["Standard Tier (deprecated)"]'></mat-select></mat-form-field>
+  <mat-form-field><mat-select id="empty-select" role="combobox" data-options='[]'></mat-select></mat-form-field>
+  <mat-form-field><input id="auto-input" data-autocomplete='["Netherlands","New Zealand","Norway"]'></mat-form-field>
+  <mat-form-field><select id="native-select"><option value="">--</option><option value="eng">Engineering</option><option value="ops">Operations</option></select></mat-form-field>
+</section>
+
+<div class="cdk-overlay-container"></div>
+
+<script>
+(() => {
+  const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const container = document.querySelector('.cdk-overlay-container');
+  const params = new URLSearchParams(location.search);
+
+  let plans = ['Standard Plan', 'Enterprise Plan', 'Starter Plan'];
+  if (params.get('emptyPlans') === '1' && sessionStorage.getItem('reloadedOnce') !== '1') {
+    sessionStorage.setItem('reloadedOnce', '1');
+    plans = [];
+  }
+  window.__plansEmpty = plans.length === 0;
+
+  function closeOverlay() { container.innerHTML = ''; }
+  function openPane() {
+    closeOverlay();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'cdk-overlay-backdrop';
+    backdrop.addEventListener('click', closeOverlay);
+    const pane = document.createElement('div');
+    pane.className = 'cdk-overlay-pane';
+    container.append(backdrop, pane);
+    return pane;
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
+
+  // ---------- mat-select ----------
+  function optionsOf(sel) {
+    if (sel.dataset.source === 'plans') return plans;
+    return JSON.parse(sel.dataset.options || '[]');
+  }
+  function renderValue(sel) {
+    sel.innerHTML = sel.dataset.value
+      ? `<span class="mat-select-value-text"><span>${sel.dataset.value}</span></span>`
+      : '<span class="mat-select-placeholder">Select</span>';
+  }
+  function renderOptions(list, opts, disabled, onPick) {
+    list.innerHTML = '';
+    for (const text of opts) {
+      const o = document.createElement('mat-option');
+      o.setAttribute('role', 'option');
+      o.textContent = text;
+      if (disabled.includes(text)) {
+        o.classList.add('mat-option-disabled');
+        o.setAttribute('aria-disabled', 'true');
+      } else {
+        o.addEventListener('click', () => onPick(text));
+      }
+      list.appendChild(o);
+    }
+  }
+  for (const sel of document.querySelectorAll('mat-select')) {
+    renderValue(sel);
+    sel.addEventListener('click', () => {
+      const pane = openPane();
+      const all = optionsOf(sel);
+      const disabled = JSON.parse(sel.dataset.disabled || '[]');
+      const list = document.createElement('div');
+      list.setAttribute('role', 'listbox');
+      const pick = (text) => {
+        sel.dataset.value = text;
+        renderValue(sel);
+        closeOverlay();
+        sel.dispatchEvent(new Event('selectionChange', { bubbles: true }));
+      };
+      if (sel.dataset.search) {
+        const box = document.createElement('input');
+        box.className = 'autocomplete-search-box';
+        box.placeholder = 'Search';
+        box.addEventListener('input', () => {
+          const q = box.value.toLowerCase();
+          renderOptions(list, all.filter((t) => t.toLowerCase().includes(q)), disabled, pick);
+        });
+        pane.appendChild(box);
+      }
+      pane.appendChild(list);
+      renderOptions(list, all, disabled, pick);
+    });
+  }
+
+  // ---------- matAutocomplete input ----------
+  for (const input of document.querySelectorAll('input[data-autocomplete]')) {
+    const all = JSON.parse(input.dataset.autocomplete);
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      if (q === '') { closeOverlay(); return; }
+      const pane = openPane();
+      const list = document.createElement('div');
+      pane.appendChild(list);
+      renderOptions(list, all.filter((t) => t.toLowerCase().includes(q)), [], (text) => {
+        input.value = text;
+        closeOverlay();
+      });
+    });
+  }
+
+  // ---------- text inputs: masks, flaky field, mat-error ----------
+  for (const input of document.querySelectorAll('input[data-transform]')) {
+    input.addEventListener('input', () => {
+      if (input.dataset.transform === 'upper') input.value = input.value.toUpperCase();
+      if (input.dataset.transform === 'phone') {
+        input.value = input.value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+      }
+    });
+  }
+  for (const input of document.querySelectorAll('input[data-reject-first]')) {
+    input.addEventListener('blur', () => {
+      if (input.dataset.rejected !== '1') { input.dataset.rejected = '1'; input.value = ''; }
+    });
+  }
+  for (const err of document.querySelectorAll('mat-error[data-for]')) {
+    const input = document.querySelector(`[formcontrolname="${err.dataset.for}"]`);
+    if (!input || input.placeholder === 'DD/MM/YYYY') continue;
+    input.addEventListener('blur', () => err.classList.toggle('visible', input.value.trim() === ''));
+  }
+
+  // ---------- mat-datepicker ----------
+  const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  function formatOf(input) {
+    const src = input.dataset.displayFormat || input.getAttribute('placeholder') || 'DD/MM/YYYY';
+    return /(DD|MM|YYYY)([/.\-])(DD|MM|YYYY)\2(DD|MM|YYYY)/.exec(src) ? src : 'DD/MM/YYYY';
+  }
+  function fmt(date, format) {
+    const sep = format.match(/[/.\-]/)[0];
+    const map = { DD: String(date.d).padStart(2, '0'), MM: String(date.m + 1).padStart(2, '0'), YYYY: String(date.y) };
+    return format.split(sep).map((t) => map[t]).join(sep);
+  }
+  function parse(text, format) {
+    const sep = format.match(/[/.\-]/)[0];
+    const toks = format.split(sep);
+    const parts = text.trim().split(sep);
+    if (parts.length !== 3 || parts.some((p) => !/^\d+$/.test(p))) return null;
+    const v = {};
+    toks.forEach((t, i) => { v[t] = Number(parts[i]); });
+    const dt = new Date(Date.UTC(v.YYYY, v.MM - 1, v.DD));
+    if (dt.getUTCFullYear() !== v.YYYY || dt.getUTCMonth() !== v.MM - 1) return null;
+    return { y: v.YYYY, m: v.MM - 1, d: v.DD };
+  }
+  const models = new WeakMap();
+
+  function openCalendar(input) {
+    const sel = models.get(input) || null;
+    const now = new Date();
+    const st = { view: 'month', y: sel ? sel.y : now.getFullYear(), m: sel ? sel.m : now.getMonth() };
+    const min = input.dataset.min || '0000-01-01';
+    const max = input.dataset.max || '9999-12-31';
+    const pane = openPane();
+    const render = () => {
+      const cells = [];
+      let label = '';
+      let viewTag = '';
+      if (st.view === 'month') {
+        viewTag = 'mat-month-view';
+        label = `${MONTHS[st.m]} ${st.y}`;
+        const days = new Date(Date.UTC(st.y, st.m + 1, 0)).getUTCDate();
+        for (let d = 1; d <= days; d += 1) {
+          const v = iso(st.y, st.m, d);
+          const selected = sel && sel.y === st.y && sel.m === st.m && sel.d === d;
+          cells.push({ text: String(d), disabled: v < min || v > max, selected, act: () => {
+            const date = { y: st.y, m: st.m, d };
+            models.set(input, date);
+            input.value = fmt(date, formatOf(input));
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            closeOverlay();
+          } });
+        }
+      } else if (st.view === 'year') {
+        viewTag = 'mat-year-view';
+        label = String(st.y);
+        MONTHS.forEach((name, m) => {
+          const disabled = iso(st.y, m, 31) < min || iso(st.y, m, 1) > max;
+          cells.push({ text: name, disabled, act: () => { st.m = m; st.view = 'month'; render(); } });
+        });
+      } else {
+        viewTag = 'mat-multi-year-view';
+        const start = st.y - (((st.y % 24) + 24) % 24);
+        label = `${start} – ${start + 23}`;
+        for (let y = start; y < start + 24; y += 1) {
+          const disabled = `${y}-12-31` < min || `${y}-01-01` > max;
+          cells.push({ text: String(y), disabled, act: () => { st.y = y; st.view = 'year'; render(); } });
+        }
+      }
+      pane.innerHTML = `<mat-datepicker-content><mat-calendar class="mat-calendar">
+        <div class="mat-calendar-header">
+          <button type="button" class="mat-calendar-period-button">${label}</button>
+          <button type="button" class="mat-calendar-previous-button" aria-label="Previous">‹</button>
+          <button type="button" class="mat-calendar-next-button" aria-label="Next">›</button>
+        </div><${viewTag}><table><tbody class="mat-calendar-body"><tr></tr></tbody></table></${viewTag}>
+      </mat-calendar></mat-datepicker-content>`;
+      const row = pane.querySelector('tr');
+      for (const c of cells) {
+        const td = document.createElement('td');
+        td.className = 'mat-calendar-body-cell' + (c.disabled ? ' mat-calendar-body-disabled' : '');
+        td.setAttribute('role', 'gridcell');
+        if (c.disabled) td.setAttribute('aria-disabled', 'true');
+        if (c.selected) td.setAttribute('aria-selected', 'true');
+        const div = document.createElement('div');
+        div.className = 'mat-calendar-body-cell-content' + (c.selected ? ' mat-calendar-body-selected' : '');
+        div.textContent = c.text;
+        td.appendChild(div);
+        if (!c.disabled) td.addEventListener('click', c.act);
+        row.appendChild(td);
+      }
+      pane.querySelector('.mat-calendar-period-button').addEventListener('click', () => {
+        st.view = st.view === 'multi-year' ? 'month' : 'multi-year';
+        render();
+      });
+      const step = (dir) => {
+        if (st.view === 'month') {
+          const t = st.m + dir;
+          st.y += Math.floor(t / 12);
+          st.m = ((t % 12) + 12) % 12;
+        } else if (st.view === 'year') st.y += dir;
+        else st.y += dir * 24;
+        render();
+      };
+      pane.querySelector('.mat-calendar-previous-button').addEventListener('click', () => step(-1));
+      pane.querySelector('.mat-calendar-next-button').addEventListener('click', () => step(1));
+    };
+    render();
+  }
+
+  for (const toggle of document.querySelectorAll('mat-datepicker-toggle button')) {
+    const input = toggle.closest('mat-form-field').querySelector('input');
+    toggle.addEventListener('click', () => openCalendar(input));
+    if (!input.readOnly) {
+      const err = input.closest('mat-form-field').querySelector('mat-error');
+      const sync = () => {
+        const date = input.value.trim() === '' ? null : parse(input.value, formatOf(input));
+        if (date) models.set(input, date); else models.delete(input);
+        if (err) err.classList.toggle('visible', input.value.trim() !== '' && date === null);
+      };
+      input.addEventListener('change', sync);
+      input.addEventListener('blur', sync);
+    }
+  }
+})();
+</script>
+</body>
+</html>
