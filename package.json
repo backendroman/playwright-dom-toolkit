@@ -1,0 +1,58 @@
+{
+  "name": "playwright-dom-toolkit",
+  "version": "1.0.0",
+  "description": "Deep DOM visibility & honeypot scoring plus resilient Angular Material form helpers (mat-select, autocomplete, mat-datepicker) for Playwright.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./visibility": {
+      "types": "./dist/visibility.d.ts",
+      "import": "./dist/visibility.js"
+    },
+    "./material": {
+      "types": "./dist/material.d.ts",
+      "import": "./dist/material.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.ru.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "playwright",
+    "angular-material",
+    "visibility",
+    "honeypot",
+    "mat-select",
+    "mat-datepicker",
+    "e2e-testing",
+    "typescript"
+  ],
+  "peerDependencies": {
+    "playwright": ">=1.45.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.1",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.0"
+  }
+}
